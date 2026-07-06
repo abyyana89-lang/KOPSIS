@@ -9,13 +9,14 @@ import { initAuth, logout } from './lib/firebase';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import StudentManager from './components/StudentManager';
-import { LayoutDashboard, Users, LogOut, Menu, X } from 'lucide-react';
+import LaporanSetor from './components/LaporanSetor';
+import { LayoutDashboard, Users, ClipboardList, LogOut, Menu, X } from 'lucide-react';
 
 export default function App() {
   const [needsAuth, setNeedsAuth] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'siswa'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'siswa' | 'laporan'>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sheetTitle, setSheetTitle] = useState('PEMBAYARAN');
 
@@ -87,6 +88,17 @@ export default function App() {
             <Users size={18} />
             MANAJEMEN DATA SISWA
           </button>
+          <button
+            onClick={() => setActiveTab('laporan')}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 text-[12px] font-bold rounded-lg transition-all duration-200 ${
+              activeTab === 'laporan' 
+                ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30 shadow-sm shadow-blue-500/5' 
+                : 'text-slate-100 hover:bg-[#212635] hover:text-white border border-transparent'
+            }`}
+          >
+            <ClipboardList size={18} />
+            LAPORAN SETOR KEUANGAN
+          </button>
         </nav>
         <div className="p-4 border-t border-[#2A2E3D] bg-[#141620]">
           <div className="flex items-center gap-3 mb-3">
@@ -142,6 +154,16 @@ export default function App() {
             >
               <Users size={20} /> MANAJEMEN DATA SISWA
             </button>
+            <button
+              onClick={() => { setActiveTab('laporan'); setMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-sm rounded-lg border transition-all ${
+                activeTab === 'laporan' 
+                  ? 'bg-blue-500/15 text-blue-400 border-blue-500/30' 
+                  : 'text-slate-100 hover:bg-[#212635] hover:text-white border-transparent'
+              }`}
+            >
+              <ClipboardList size={20} /> LAPORAN SETOR KEUANGAN
+            </button>
             <div className="pt-4 border-t border-[#2A2E3D] mt-4">
                <button
                 onClick={handleLogout}
@@ -173,19 +195,21 @@ export default function App() {
         <div className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="mb-6">
             <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-              {activeTab === 'dashboard' ? 'DASHBOARD KEUANGAN' : 'MANAJEMEN DATA SISWA'}
+              {activeTab === 'dashboard' ? 'DASHBOARD KEUANGAN' : (activeTab === 'siswa' ? 'MANAJEMEN DATA SISWA' : 'LAPORAN SETOR KEUANGAN')}
             </h2>
             <p className="text-slate-100 mt-1.5 text-sm font-medium">
               {activeTab === 'dashboard' 
                 ? 'Rekap Keuangan.' 
-                : 'Cari dan input pembayaran siswa.'}
+                : (activeTab === 'siswa' ? 'Cari dan input pembayaran siswa.' : 'Laporan setor dana koperasi sekolah.')}
             </p>
           </div>
 
           {activeTab === 'dashboard' ? (
             <Dashboard sheetTitle={sheetTitle} />
-          ) : (
+          ) : activeTab === 'siswa' ? (
             <StudentManager sheetTitle={sheetTitle} />
+          ) : (
+            <LaporanSetor />
           )}
         </div>
       </main>

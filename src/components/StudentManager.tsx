@@ -25,7 +25,7 @@ export default function StudentManager({ sheetTitle }: StudentManagerProps) {
     nisn: '',
     asalSekolah: '',
     kelas: '',
-    jumlahHarusDibayar: '700000'
+    jumlahHarusDibayar: localStorage.getItem('global_nominal') || '700000'
   });
   const [addingSiswa, setAddingSiswa] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
@@ -359,7 +359,7 @@ export default function StudentManager({ sheetTitle }: StudentManagerProps) {
         nisn: '',
         asalSekolah: '',
         kelas: '',
-        jumlahHarusDibayar: '700000'
+        jumlahHarusDibayar: localStorage.getItem('global_nominal') || '700000'
       });
       setShowAddModal(false);
       setNotification('Siswa baru berhasil disimpan ke Spreadsheet!');
@@ -386,7 +386,7 @@ export default function StudentManager({ sheetTitle }: StudentManagerProps) {
                 nisn: '',
                 asalSekolah: '',
                 kelas: searchKelas || '',
-                jumlahHarusDibayar: '700000'
+                jumlahHarusDibayar: localStorage.getItem('global_nominal') || '700000'
               });
               setShowAddModal(true);
             }}
@@ -771,17 +771,16 @@ export default function StudentManager({ sheetTitle }: StudentManagerProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-200 mb-1.5">Jumlah Harus Dibayar (Tagihan)</label>
+                <label className="block text-xs font-bold text-slate-400 mb-1.5">Jumlah Harus Dibayar (Tagihan)</label>
                 <input 
                   type="text" 
                   placeholder="Contoh: 700.000"
-                  className="w-full bg-[#12141C] text-white border-[#2A2E3D] focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg p-2.5 outline-none font-mono font-bold border text-sm"
+                  className="w-full bg-[#12141C]/50 text-slate-400 border-[#2A2E3D] rounded-lg p-2.5 outline-none font-mono font-bold border text-sm cursor-not-allowed"
                   value={newSiswa.jumlahHarusDibayar ? parseInt(newSiswa.jumlahHarusDibayar.replace(/[^0-9]/g, '') || '0').toLocaleString('id-ID') : ''}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9]/g, '');
-                    setNewSiswa({ ...newSiswa, jumlahHarusDibayar: val });
-                  }}
+                  disabled
+                  readOnly
                 />
+                <p className="text-[10px] text-slate-400 mt-1">Sesuai pengaturan tagihan global di Dashboard Keuangan.</p>
               </div>
 
               <div className="pt-4 border-t border-[#2A2E3D] flex justify-end gap-3">

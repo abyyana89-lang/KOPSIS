@@ -18,7 +18,18 @@ async function fetchWithAuth(url: string, options: RequestInit = {}) {
   if (!response.ok) {
     const errorBody = await response.text();
     console.error('API Error:', errorBody);
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    let message = `API Error: ${response.status}`;
+    try {
+      const parsed = JSON.parse(errorBody);
+      if (parsed.error && parsed.error.message) {
+        message += ` - ${parsed.error.message}`;
+      } else {
+        message += ` - ${errorBody}`;
+      }
+    } catch (e) {
+      message += ` - ${errorBody}`;
+    }
+    throw new Error(message);
   }
   return response.json();
 }
@@ -73,3 +84,59 @@ export async function updateHeaders(sheetTitle: string, headers: string[]) {
     })
   });
 }
+
+export async function updateAllSheetRows(sheetTitle: string, rows: any[][]) {
+  const range = `${sheetTitle}!A2`;
+  await fetchWithAuth(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      values: rows
+    })
+  });
+}
+
+export async function ensureLaporanSheet(): Promise<string> {
+  const data = await fetchWithAuth(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}`);
+  const sheets = data.sheets || [];
+  
+  // Look case-insensitively for the 'laporan' sheet
+  const existingSheet = sheets.find((s: any) => s.properties.title.toLowerCase().trim() === 'laporan');
+  
+  if (existingSheet) {
+    const actualTitle = existingSheet.properties.title;
+    // If it exists, let's make sure it has headers
+    try {
+      const sheetData = await getSheetData(actualTitle);
+      if (sheetData.headers.length === 0) {
+        await updateHeaders(actualTitle, ['No', 'Tanggal', 'Jumlah_setor', 'Penyetor', 'Penerima']);
+      }
+    } catch (e) {
+      console.error('Error verifying headers for Laporan, trying to create:', e);
+      await updateHeaders(actualTitle, ['No', 'Tanggal', 'Jumlah_setor', 'Penyetor', 'Penerima']);
+    }
+    return actualTitle;
+  } else {
+    // Add the sheet
+    await fetchWithAuth(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}:batchUpdate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requests: [
+          {
+            addSheet: {
+              properties: {
+                title: 'Laporan'
+              }
+            }
+          }
+        ]
+      })
+    });
+    
+    // Add headers to the new sheet
+    await updateHeaders('Laporan', ['No', 'Tanggal', 'Jumlah_setor', 'Penyetor', 'Penerima']);
+    return 'Laporan';
+  }
+}
+
